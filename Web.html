@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Movie Reviews</title>
+  <style>
+    :root {
+      --bg: #f4f4f4;
+      --card: #ffffff;
+      --text: #222;
+      --accent: #e50914;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: #111;
+      color: #fff;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    nav button {
+      margin-left: 0.5rem;
+      padding: 0.4rem 0.8rem;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .container {
+      padding: 2rem;
+    }
+
+    .category {
+      margin-bottom: 3rem;
+    }
+
+    .category h2 {
+      border-left: 5px solid var(--accent);
+      padding-left: 0.5rem;
+    }
+
+    .movies {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .movie-card {
+      background: var(--card);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+      cursor: pointer;
+    }
+
+    .movie-card:hover {
+      transform: scale(1.05);
+    }
+
+    .movie-card img {
+      width: 100%;
+      height: 260px;
+      object-fit: cover;
+    }
+
+    .movie-info {
+      padding: 0.8rem;
+    }
+
+    .movie-info h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1rem;
+    }
+
+    .movie-info p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: #555;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: #fff;
+      padding: 1.5rem;
+      max-width: 500px;
+      border-radius: 10px;
+    }
+
+    .modal-content h3 {
+      margin-top: 0;
+    }
+
+    .close {
+      float: right;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1rem;
+      background: #111;
+      color: #fff;
+    }
+  
+    body.dark {
+      --bg: #121212;
+      --card: #1e1e1e;
+      --text: #f4f4f4;
+    }
+
+    body.dark header,
+    body.dark footer {
+      background: #000;
+    }
+
+    .rating {
+      margin-top: 0.5rem;
+    }
+
+    .rating span {
+      cursor: pointer;
+      font-size: 1.2rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎬 Movie Review Hub</h1>
+  <nav>
+    <input type="text" id="searchInput" placeholder="Search movies..." onkeyup="searchMovies()" style="padding:0.4rem;border-radius:5px;border:none;" />
+    <button onclick="filterCategory('all')">All</button>
+    <button onclick="filterCategory('action')">Action</button>
+    <button onclick="filterCategory('drama')">Drama</button>
+    <button onclick="filterCategory('animation')">Animation</button>
+      <button onclick="toggleDarkMode()">🌙</button>
+  </nav>
+</header>
+
+<div class="container">
+
+  <div class="category movie action">
+    <h2>Action</h2>
+    <div class="movies">
+      <div class="movie-card" onclick="openModal('John Wick','High-energy action movie with thrilling scenes.')">
+        <img src="https://via.placeholder.com/300x450?text=Action+Movie" alt="Action Movie" />
+        <div class="movie-info">$1<div class="rating" data-rating="0">5
+            <span onclick="rate(this,1)">⭐</span>
+            <span onclick="rate(this,2)">⭐</span>
+            <span onclick="rate(this,3)">⭐</span>
+            <span onclick="rate(this,4)">⭐</span>
+            <span onclick="rate(this,5)">⭐</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="category movie drama">
+    <h2>Drama</h2>
+    <div class="movies">
+      <div class="movie-card" onclick="openModal('Drama Movie 1','A touching story with deep emotional impact.')">
+        <img src="https://via.placeholder.com/300x450?text=Drama+Movie" alt="Drama Movie" />
+        <div class="movie-info">$1<div class="rating" data-rating="0">
+            <span onclick="rate(this,1)">⭐</span>
+            <span onclick="rate(this,2)">⭐</span>
+            <span onclick="rate(this,3)">⭐</span>
+            <span onclick="rate(this,4)">⭐</span>
+            <span onclick="rate(this,5)">⭐</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="category movie animation">
+    <h2>Animation</h2>
+    <div class="movies">
+      <div class="movie-card" onclick="openModal('Animation Movie 1','Fun and heartwarming animated film for all ages.')">
+        <img src="https://via.placeholder.com/300x450?text=Animation+Movie" alt="Animation Movie" />
+        <div class="movie-info">$1<div class="rating" data-rating="0">
+            <span onclick="rate(this,1)">⭐</span>
+            <span onclick="rate(this,2)">⭐</span>
+            <span onclick="rate(this,3)">⭐</span>
+            <span onclick="rate(this,4)">⭐</span>
+            <span onclick="rate(this,5)">⭐</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <span class="close" onclick="closeModal()">&times;</span>
+    <h3 id="modalTitle"></h3>
+    <p id="modalDesc"></p>
+  </div>
+</div>
+
+<footer>
+  <p>© 2025 Movie Review Hub</p>
+</footer>
+
+<script>
+  function toggleDarkMode() {
+    document.body.classList.toggle('dark');
+  }
+
+  function searchMovies() {
+    const input = document.getElementById('searchInput').value.toLowerCase();
+    const cards = document.querySelectorAll('.movie-card');
+    cards.forEach(card => {
+      const title = card.querySelector('h3').innerText.toLowerCase();
+      card.style.display = title.includes(input) ? 'block' : 'none';
+    });
+  }
+
+  function rate(el, rating) {
+    const stars = el.parentElement.querySelectorAll('span');
+    stars.forEach((s, i) => {
+      s.style.opacity = i < rating ? '1' : '0.3';
+    });
+    alert('You rated this movie ' + rating + ' stars');
+  }
+
+
+  function openModal(title, desc) {
+    document.getElementById('modalTitle').innerText = title;
+    document.getElementById('modalDesc').innerText = desc;
+    document.getElementById('modal').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('modal').style.display = 'none';
+  }
+
+  function filterCategory(category) {
+    const sections = document.querySelectorAll('.category');
+    sections.forEach(sec => {
+      if (category === 'all' || sec.classList.contains(category)) {
+        sec.style.display = 'block';
+      } else {
+        sec.style.display = 'none';
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
